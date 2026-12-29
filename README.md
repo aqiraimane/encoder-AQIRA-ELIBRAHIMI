@@ -1,53 +1,30 @@
-# TP FPGA – Affichage HDMI
+# Projet « Écran magique » (télécran sur FPGA)
 
-## Objectif
+Rim EL IBRAHIMI et Imane AQIRA
 
-Afficher une image en 720 × 480 pixels à partir de la carte DE10-Nano, puis visualiser le signal HDMI dans VLC à l'aide d'un adaptateur HDMI-USB.
+Ce dépôt contient le projet écran magique du TP FPGA : deux encodeurs rotatifs déplacent un pixel sur un écran HDMI (720 × 480), la trace est mémorisée dans une RAM, et un bouton efface l'écran. Le compte rendu complet est dans `COMPTE-RENDU-ecran-magique.pdf`.
 
-## Fichiers utilisés
+Le compte rendu du TP1 et les vidéos (LED clignotante, chenillard) sont dans l'autre dépôt, `Rimelib/TP-FPGA`.
 
-- `telecran.vhd` : fichier principal, reliant la PLL, le contrôleur HDMI et la configuration I2C.
-- `hdmi_controler.vhd` : génération des signaux HS, VS, DE et des coordonnées des pixels.
-- `I2C_HDMI_Config.v` : configuration du transmetteur HDMI ADV7513.
-- `pll` : génération d'une horloge de 27 MHz à partir de 50 MHz.
-## Simulation Modelsim
+## Où trouver quoi
 
+Les étapes ont été faites dans cet ordre.
 
-![Résultat ModelSim](modelsim.png)
+| Étape | Fichier |
+|---|---|
+| 1. Encodeur (code, testbench, script ModelSim) | `encoder-AQIRA-ELIBRAHIMI.zip` |
+| 1. Encodeur (simulation et schéma RTL) | `simulation_encodeur-AQIRA-ELIBRAHIMI.pdf`, `rtl-AQIRA-ELIBRAHIMI.pdf` |
+| 2. Contrôleur HDMI, premier test d'affichage (dégradé) | `hdmi_controler.vhd`, `telecran.vhd` à la racine, `modelsim.png`, `resultat_hdmi.png` |
+| 3. Déplacement d'un pixel | `Déplacement-d'un-pixel-AQIRA-ELIBRAHIMI.zip` |
+| 4. Mémorisation | `TP_TELECRAN_MEM.zip` |
+| 5. Effacement, version finale | `AQIRA-ELIBRAHIMI-version-finale.zip` |
+| Schéma de la RAM | `architecture-RAM.jpeg` |
 
-## Principe
+## Version finale
 
-Le contrôleur HDMI parcourt les pixels de l'image et génère les signaux de synchronisation horizontale (`HS`), verticale (`VS`) et d'activation de l'affichage (`DE`).
+Le projet Quartus final est dans `AQIRA-ELIBRAHIMI-version-finale.zip`. Après décompression, ouvrir `telecran.qpf` dans Quartus. Les fichiers VHDL sont `telecran.vhd` (fichier principal), `encoder.vhd`, `hdmi_controler.vhd` et `dpram.vhd`.
 
-Dans `telecran.vhd`, les couleurs sont calculées à partir des coordonnées :
+## Essais
 
-```vhdl
-o_hdmi_tx_d(23 downto 16) <= std_logic_vector(to_unsigned(s_x_counter, 8));
-o_hdmi_tx_d(15 downto 8)  <= std_logic_vector(to_unsigned(s_y_counter, 8));
-o_hdmi_tx_d(7 downto 0)   <= (others => '0');
-```
-
-- Rouge : coordonnée X.
-- Vert : coordonnée Y.
-- Bleu : valeur 0.
-
-Comme les couleurs sont codées sur 8 bits, leurs valeurs se répètent tous les 256 pixels. On s'attend donc à voir 3 zones dans la largeur et 2 dans la hauteur.
-
-## Étapes
-
-1. Compiler le projet dans Quartus.
-2. Programmer la carte DE10-Nano.
-3. Relier la sortie HDMI à l'adaptateur HDMI-USB.
-4. Ouvrir le périphérique de capture dans VLC.
-
-
-## Résultat de l'affichage HDMI
-
-L'image obtenue présente 6 zones colorées (3 colonnes et 2 lignes).
-
-![Résultat HDMI](resultat_hdmi.png)
-
-
-Cette image illustre le rendu visé. La validation du fonctionnement sur la carte utilisée reste à confirmer.
-
-
+- `essais-carte/` : photos des essais sur la carte (VLC avec l'adaptateur HDMI vers USB).
+- `simulations/` : testbenchs et résultats de simulation sous ModelSim.
